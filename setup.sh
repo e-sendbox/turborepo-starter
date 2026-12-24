@@ -205,6 +205,46 @@ if [ "$is_wsl" -eq 1 ] && [ "$is_9p" -eq 0 ]; then
 	printf 'WSL: репозиторий не на 9p, адаптация не нужна.\n'
 fi
 
+REPORT_CODES=(1 R1 R2 R3 R4)
+REPORT_LABELS=(
+	"1. Инсталляция (npm install, Chromium)"
+	"R1. Целостность установки"
+	"R2. Совместимость версий"
+	"R3. Конфигурация"
+	"R4. Сборка и проверки инструментов"
+)
+REPORT_DONE=(0 0 0 0 0)
+CURRENT_STAGE=-1
+
+report_begin() { CURRENT_STAGE="$1"; }
+report_ok() { REPORT_DONE["$1"]=1; }
+
+report_on_exit() {
+	local code=$?
+	local i tag
+	trap - EXIT
+	printf '\nИтог установки:\n'
+	for i in "${!REPORT_LABELS[@]}"; do
+		if [ "${REPORT_DONE[$i]}" -eq 1 ]; then
+			tag='[ OK ]'
+		elif [ "$i" -eq "$CURRENT_STAGE" ] && [ "$code" -ne 0 ]; then
+			tag='[FAIL]'
+		else
+			tag='[SKIP]'
+		fi
+		printf '  %s %s\n' "$tag" "${REPORT_LABELS[$i]}"
+	done
+	if [ "$code" -eq 0 ]; then
+		printf 'Результат: успех (exit 0)\n'
+	elif [ "$CURRENT_STAGE" -ge 0 ]; then
+		printf 'Результат: ошибка на этапе %s (exit %s)\n' "${REPORT_CODES[$CURRENT_STAGE]}" "$code"
+	else
+		printf 'Результат: ошибка (exit %s)\n' "$code"
+	fi
+	exit "$code"
+}
+trap report_on_exit EXIT
+
 ##################################################################
 # 1.3. Установка/доустановка npm-зависимостей
 #	- npm CLI: turbo, vite, vitest, playwright CLI, stryker, knip, eslint, tsc, prettier,
@@ -212,6 +252,7 @@ fi
 #	- Native-пакеты npm: @tailwindcss/oxide, @turbo/linux-64, rolldown, oxc, esbuild,
 #	 lightningcss, parcel watcher.
 
+report_begin 0
 if ! npm install --no-audit --no-fund; then
 	printf 'Ошибка: не удалось установить npm-зависимости.\n' >&2
 	exit 3
@@ -226,6 +267,8 @@ if ! npx playwright install chromium; then
 	exit 4
 fi
 
+report_ok 0
+
 
 # =============================================================================
 
@@ -235,6 +278,7 @@ fi
 
 ##################################################################
 # R1.1. Согласованность package.json и package-lock.json
+report_begin 1
 if ! npm ci --dry-run --no-audit --no-fund; then
 	printf 'Ошибка: package.json и package-lock.json не согласованы.\n' >&2
 	exit 5
@@ -306,7 +350,7 @@ while IFS=' ' read -r browser revision; do
 	fi
 done <<< "$browser_revisions"
 
-
+report_ok 1
 
 # =============================================================================
 # R2. ВАЛИДАЦИЯ СОВМЕСТИМОСТИ ВЕРСИЙ
@@ -314,6 +358,7 @@ done <<< "$browser_revisions"
 
 ##################################################################
 # R2.1. Полный npm-граф: целостность и дубли
+report_begin 2
 npm_ls_json="$(npm ls --all --json 2>/dev/null || true)"
 node_status=0
 
@@ -543,7 +588,7 @@ then
 	exit 5
 fi
 
-
+report_ok 2
 
 # =============================================================================
 # R3. ВАЛИДАЦИЯ КОНФИГУРАЦИИ
@@ -557,6 +602,7 @@ fi
 #   - literal-пути tsconfig.include -> существующие пути
 #   - JSON.parse как предусловие, без валидации формата
 
+report_begin 3
 if ! node --input-type=module <<'NODE'
 import fs from "node:fs";
 import path from "node:path";
@@ -780,6 +826,8 @@ if ! (cd packages/tokens && ../../node_modules/.bin/eslint --print-config src/in
 	exit 5
 fi
 
+report_ok 3
+
 # =============================================================================
 # R4. ВАЛИДАЦИЯ ДОСТУПНОСТИ И СБОРКИ
 # =============================================================================
@@ -788,6 +836,7 @@ fi
 # R4.1. TypeScript и типы
 #   - tsc по всем workspace
 
+report_begin 4
 if ! npm run typecheck --workspaces --if-present; then
 	printf 'Ошибка: typecheck не прошёл.\n' >&2
 	exit 5
@@ -818,4 +867,5 @@ if ! (cd apps/storybook && ../../node_modules/.bin/playwright test --list --pass
 	exit 5
 fi
 
+report_ok 4
 exit 0

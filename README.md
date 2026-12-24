@@ -128,66 +128,78 @@ turborepo-starter/
 - Node.js >= 24.15.
 - npm 11.x.
 - git.
+- OpenCodeV2
+
 Версия Node закреплена в `.nvmrc`. Chromium для Playwright устанавливается через `setup.sh`. 
 
-**Инструкция установки**
+**Инструкция по установке и конфигурации**
 
-```bash
-git clone https://github.com/e-sendbox/turborepo-starter.git
-cd turborepo-starter
-./setup.sh
-```
+1. Клонировать и установить
 
-## Быстрый старт
+    ```bash
+    git clone https://github.com/e-sendbox/turborepo-starter.git
+    cd turborepo-starter
+    ./setup.sh
+    ```
 
-```bash
-npm run dev
-```
+    В результате
 
-- приложение: http://localhost:5173
-- Storybook: http://localhost:6006
+    - установлена система разработки Landingpage. !ВАЖНО! при установке в WSL терминале система копируется в виртуальную машину VmmemWSL автоматически, находится по адресу `~/project/turborepo-starter`.
+    - выведен статус установки.
 
-Для работы с Figma экспортируй токен до запуска opencode:
+    ```bash
+    Итог установки:
+      [ OK ] 1. Инсталляция (npm install, Chromium)
+      [ OK ] R1. Целостность установки
+      [ OK ] R2. Совместимость версий
+      [ OK ] R3. Конфигурация
+      [ OK ] R4. Сборка и проверки инструментов
+    Результат: успех (exit 0)
+    ```
 
-```bash
-export FIGMA_TOKEN=...
-opencode
-```
+    - реализованы заготовки для Storybook и приложения. Выполнить в корне проекта:
 
-`FIGMA_FILE_KEY` передай в чат при запуске `/01a-ui-kit`.
+    ```bash
+    npm run dev
+    ```
 
+    открыть в браузере приложение (http://localhost:5173) и Storybook (http://localhost:6006)
 
-Пакеты объявлены в `package.json` → `workspaces`. В `packages/` лежат переиспользуемые пакеты и конфиги.
+2. Добавить ключи авторизации
 
+    Зарегистрироваться в [Figma](https://www.figma.com/), создать API ключ. Прописать ключ у себя:
 
+    ```bash
+    echo "export FIGMA_TOKEN=\"<API ключ Figma>\"" >> ~/.bashrc && source ~/.bashrc
+    ```
 
-## Расширение
+    В результате проверка токена возвращает успех. Выполнить turbo-задачу в корне проекта:
 
-Новая проверка: добавь CLI или скрипт в `turbo_scripts`, задачу в `turbo.json`, npm-команду в пакет и шаг в команду этапа.
+    ```bash
+    npx turbo run //#check:figma-token
+    ```
 
-Новый этап: добавь команду в `.opencode/command/`, задачу в `turbo.json`, npm-команду в `package.json` и разрешение агенту. Обнови схему в `AGENTS.md`.
+    должен вернуться ответ:
 
-Один репозиторий — один проект. Не складывай проекты разных клиентов в один workspace.
+    ```bash
+    //:check:figma-token: FIGMA_TOKEN: set
+    Tasks: 1 successful, 1 total
+    exit code 0
+    ```
 
-## Переиспользование
+# Функциональное использование
 
-- GitHub Template: включи Template repository и создай новый репозиторий.
-- Копирование: скопируй репозиторий, удали `.git`, выполни `git init` и `./setup.sh`.
-- После создания проекта переименуй `name` в корневом `package.json`.
+1. Перейти в корень проекта, запустить OpenCode:
 
-## Что не входит
+    ```bash
+    cd ~/project/turborepo-starter
+    opencode
+    ```
 
-- Публикация UI-кита в npm.
-- Деплой.
-- Визуальная регрессия.
-- Генерация кода из Figma через MCP.
-- Полный набор shadcn-компонентов.
+2. В диалоговом окне дать команду агенту:
 
-## Частые проблемы
-
-- `setup.sh` упал — прочитай последнюю ошибку: скрипт указывает конкретный этап R1–R4.
-- Playwright не находит браузер — `npx playwright install chromium`.
-- Storybook не видит stories — проверь пути в `apps/storybook/.storybook/main.ts`.
-- shadcn CLI не видит `components.json` — запускай его из `packages/ui`.
-- Tailwind-классы не применяются — проверь `@tailwindcss/vite` и импорт `@repo/ui/styles.css`.
-- Проект на `/mnt/c` работает медленно — `setup.sh` переносит его на ext4 автоматически.
+    - `/01a-ui-kit <ссылка на макет Figma. При желании обратить внимание агента текст запроса в свободной форме>` - агент импортирует макеты и реализует UI-kit. По окончании операции добавляет паспорт проекта в `prj_docs/prj_passport.md`.
+    - `/08-qa-storybook <опционально чек-лист историй для реализации>` (disabled — файл `.md.disabled`) - агент уточнит список историй, реализует их, выполнит Playwright'ом, сопоставит точность реализации UI-kit с макетами Figma (TO_DO: реализация stories и сверка с макетами в команде пока не описаны). Пополнит паспорт проекта, паспорт качества, при возникновении багов добавит баг-репорты в `prj_docs/`.
+    - `/03-app <задание: разработка или багфикс, @название_багрепорта>` (disabled — файл `.md.disabled`) - агент соберёт приложение. Пополнит паспорт проекта, паспорт качества, при возникновении багов добавит баг-репорты в `prj_docs/` (TO_DO: команда требует отсутствующий `prj_design/component-plan.md`).
+    - `/04a-qa-prep` - агент уточнит список тестов, разработает PageObjectPattern-тесты (TO_DO: требование PageObject в команде пока не задано). Пополнит паспорт качества.
+    - `/04b-qa-run` - агент выполнит тесты, составит отчёт о прогоне и найденных ошибках. Пополнит паспорт качества, заведёт баг-репорт.
