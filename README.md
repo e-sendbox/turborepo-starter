@@ -4,19 +4,20 @@
 ```
 QA - требования к свойствам продукта [PT] и процесса разработки [ps]. QC - инструменты и методы контроля.  
 ```
-	1. Развертывание окружения -> QA:
-		- [PT]: Гибкость/Устанавливаемость *Linux/WSL2, Node.js >= 24.15, npm 11.x, git*: библиотеки, стили, инструменты, CLI-утилиты согласованы между собой и со средой, готовы к работе. 
-		- [ps]: Экономика: установка занимает *<=10 мин.* и *0 токенов*.
-	2. Импорт из Figma + UI kit -> QA:
-		- [PT]: Сопровождаемость/Модифицируемость: UI-kit *одной страницы* согласован - без ошибок типов, только валидные Tailwind-классы, CSS валиден, публичные export валидны, весь код и зависимости используются.  
-		- [ps]: Завершенность импорта Figma: реализация UI-kit спланирована в полном объеме.
-		- [ps]: TO_DO Точность разработки UI-kit: реализован в полном объеме - нет лишних и недостающих компонентов, пропсов, ассетов, токенов. 
-	3. Верстка интерфейса -> QA:
-		- [PT]: TO_DO Сопровождаемость/Модифицируемость: верстка согласована - нет мертвого кода, дублей данных/компонентов/секций, классы/импорты валидны.
-		- [PT]: TO_DO Функциональная пригодность/ф. полнота/ф. корректность: сценарии использования реализованы в полном объеме и рабочие, визуал соответствует макетам.
-		- [PT]: TO_DO Производительность: время загрузки видимого контента *<=0,8с*, время загрузки всей страницы *<=2с*
-		- [ps]: Завершенность верстки: проект собирается и запускается. 
-		- [ps]: Покрытие кода e2e тестами 90%
+
+1. Развертывание окружения -> QA:
+	- [PT]: Гибкость/Устанавливаемость *Linux/WSL2, Node.js >= 24.15, npm 11.x, git*: библиотеки, стили, инструменты, CLI-утилиты согласованы между собой и со средой, готовы к работе. 
+	- [ps]: Экономика: установка занимает *<=10 мин.* и *0 токенов*.
+2. Импорт из Figma + UI kit -> QA:
+	- [PT]: Сопровождаемость/Модифицируемость: UI-kit *одной страницы* согласован - без ошибок типов, только валидные Tailwind-классы, CSS валиден, публичные export валидны, весь код и зависимости используются.  
+	- [ps]: Завершенность импорта Figma: реализация UI-kit спланирована в полном объеме.
+	- [ps]: TO_DO Точность разработки UI-kit: реализован в полном объеме - нет лишних и недостающих компонентов, пропсов, ассетов, токенов. 
+3. Верстка интерфейса -> QA:
+	- [PT]: TO_DO Сопровождаемость/Модифицируемость: верстка согласована - нет мертвого кода, дублей данных/компонентов/секций, классы/импорты валидны.
+	- [PT]: TO_DO Функциональная пригодность/ф. полнота/ф. корректность: сценарии использования реализованы в полном объеме и рабочие, визуал соответствует макетам.
+	- [PT]: TO_DO Производительность: время загрузки видимого контента *<=0,8с*, время загрузки всей страницы *<=2с*
+	- [ps]: Завершенность верстки: проект собирается и запускается. 
+	- [ps]: Покрытие кода e2e тестами 90%
 
 Система реализована на базе [turborepo](https://turborepo.dev/) и состоит из двух слоев:
 - агентный слой - dev и qa агенты, ролевая модель, команды и скилы, MCP. Задачи без готового решения.
@@ -75,49 +76,49 @@ turborepo-starter/
 Пакет инструментов QC включает в себя тесты, линтеры, CLI-утилиты, валидаторы.
 
 **1. Развертывание окружения**
-	- скрипт `setup.sh`[установка]:
-		- `npm ci --dry-run` - согласованность `package.json` и `package-lock.json`
-		- `npm ls` - целостность npm-графа (missing, peers, дубли версий)
-		- `syncpack` - единые версии зависимостей в workspace
-		- `tsc` - typecheck всех workspace
-		- `Vite` - production-сборка приложения
-		- `Storybook` - сборка витрины
-		- `Vitest` - smoke-прогон unit-тестов (`--passWithNoTests`)
-		- `Stryker` - dry-run конфига мутационных тестов
-		- `ESLint` - проверка загрузки конфигов (`--print-config`)
-		- `Playwright` - установка Chromium, проверка браузеров и `--list` конфигов
+- скрипт `setup.sh`[установка]:
+	- `npm ci --dry-run` - согласованность `package.json` и `package-lock.json`
+	- `npm ls` - целостность npm-графа (missing, peers, дубли версий)
+	- `syncpack` - единые версии зависимостей в workspace
+	- `tsc` - typecheck всех workspace
+	- `Vite` - production-сборка приложения
+	- `Storybook` - сборка витрины
+	- `Vitest` - smoke-прогон unit-тестов (`--passWithNoTests`)
+	- `Stryker` - dry-run конфига мутационных тестов
+	- `ESLint` - проверка загрузки конфигов (`--print-config`)
+	- `Playwright` - установка Chromium, проверка браузеров и `--list` конфигов
 
 **2. Импорт из Figma + UI kit**
-	- `dev /01a-ui-kit`[Figma и UI-kit]:
-		- кастомные валидаторы JSON планов разработки с Ajv.
-		- `knip` - мертвый код и неиспользуемые зависимости в `packages/ui`
-		- `tsc` - типы `packages/ui` и TS-зеркала токенов
-		- `ESLint` (`typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-tailwindcss`) - линт TS/React и Tailwind-классов, запрет arbitrary values
-		- `stylelint` (`stylelint-value-no-unknown-custom-properties`) - CSS и проверка, что каждый `var(--...)` определён в `tokens.css`
-		- `publint` - валидность `exports` пакета
-		- `tailwindcss` CLI - компиляция `styles.css`
-	- `qa /08-qa-storybook (disabled)` [Тестирование витрины]:
-		- `Storybook` + `Playwright` - сверка UI-кита с Figma: статика (вид и состояния) и динамика (поведение)
+- `dev /01a-ui-kit`[Figma и UI-kit]:
+	- кастомные валидаторы JSON планов разработки с Ajv.
+	- `knip` - мертвый код и неиспользуемые зависимости в `packages/ui`
+	- `tsc` - типы `packages/ui` и TS-зеркала токенов
+	- `ESLint` (`typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-tailwindcss`) - линт TS/React и Tailwind-классов, запрет arbitrary values
+	- `stylelint` (`stylelint-value-no-unknown-custom-properties`) - CSS и проверка, что каждый `var(--...)` определён в `tokens.css`
+	- `publint` - валидность `exports` пакета
+	- `tailwindcss` CLI - компиляция `styles.css`
+- `qa /08-qa-storybook (disabled)` [Тестирование витрины]:
+	- `Storybook` + `Playwright` - сверка UI-кита с Figma: статика (вид и состояния) и динамика (поведение)
 
 **3. Верстка интерфейса**
-	- `dev /03-app (disabled)` [Верстка]:
-		- `knip` - стат-анализ мертвого кода и зависимостей
-		- `tsc` - проверка типов
-		- `ESLint` (`typescript-eslint`, `eslint-plugin-react-hooks`) - линт TS/React-кода
-		- `Vite` - production-сборка (`vite build`)
-		- `rollup-plugin-visualizer*` - состав и размер бандла: main/lazy-чанки, gzip/brotli (TODO)
-		- `jscpd*` - поиск дублей кода (TODO)
-	- `qa /04a-qa-prep` [Тесты приложения]:
-		- `Playwright --list` - собираемость тестов
-		- `tsc` (strict, noUncheckedIndexedAccess, noUnusedLocals/Parameters, verbatimModuleSyntax) - проверка тестов и тестовых конфигов на ошибки типов.
-		- `ESLint` (`@eslint/js`, `typescript-eslint`) - статический анализ чистоты кода JS/TS в тестах: неиспользуемые переменные/импорты, `any`, пустые блоки, дубли ключей.
-		- `eslint-plugin-playwright*` - проверка соответствия тестов нормам Playwright: `expect-expect`, `valid-expect`, `.only`/`.skip`/`force`/`waitForTimeout` + `forbidOnly` в конфиге (TODO)
-		- `ESLint type-aware*` (`@typescript-eslint/no-floating-promises`, `no-misused-promises`) - статический анализ асинхронности тестов: нет забытых `await`/висящих Promise (TODO)
-		- `Playwright` `--shuffle`, `--repeat-each`, `--fully-parallel`* - динамическая проверка асинхронности тестов, отлов flaky (TODO)
-		- `monocart-coverage-reports*` - покрытие кода в E2E тестами (TODO)
-		- `Stryker (command-раннер)*` - мутационная проверка P0-тестов (TODO)
-	- `qa /04b-qa-run` [Тестирование приложения]:
-		- `Playwright` - E2E-прогон
+- `dev /03-app (disabled)` [Верстка]:
+	- `knip` - стат-анализ мертвого кода и зависимостей
+	- `tsc` - проверка типов
+	- `ESLint` (`typescript-eslint`, `eslint-plugin-react-hooks`) - линт TS/React-кода
+	- `Vite` - production-сборка (`vite build`)
+	- `rollup-plugin-visualizer*` - состав и размер бандла: main/lazy-чанки, gzip/brotli (TODO)
+	- `jscpd*` - поиск дублей кода (TODO)
+- `qa /04a-qa-prep` [Тесты приложения]:
+	- `Playwright --list` - собираемость тестов
+	- `tsc` (strict, noUncheckedIndexedAccess, noUnusedLocals/Parameters, verbatimModuleSyntax) - проверка тестов и тестовых конфигов на ошибки типов.
+	- `ESLint` (`@eslint/js`, `typescript-eslint`) - статический анализ чистоты кода JS/TS в тестах: неиспользуемые переменные/импорты, `any`, пустые блоки, дубли ключей.
+	- `eslint-plugin-playwright*` - проверка соответствия тестов нормам Playwright: `expect-expect`, `valid-expect`, `.only`/`.skip`/`force`/`waitForTimeout` + `forbidOnly` в конфиге (TODO)
+	- `ESLint type-aware*` (`@typescript-eslint/no-floating-promises`, `no-misused-promises`) - статический анализ асинхронности тестов: нет забытых `await`/висящих Promise (TODO)
+	- `Playwright` `--shuffle`, `--repeat-each`, `--fully-parallel`* - динамическая проверка асинхронности тестов, отлов flaky (TODO)
+	- `monocart-coverage-reports*` - покрытие кода в E2E тестами (TODO)
+	- `Stryker (command-раннер)*` - мутационная проверка P0-тестов (TODO)
+- `qa /04b-qa-run` [Тестирование приложения]:
+	- `Playwright` - E2E-прогон
 
 # Установка 
 
