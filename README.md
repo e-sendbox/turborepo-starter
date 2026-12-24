@@ -77,7 +77,7 @@ turborepo-starter/
 Пакет инструментов QC включает в себя тесты, линтеры, CLI-утилиты, валидаторы.
 
 **1. Развертывание окружения**
-- скрипт `setup.sh`[*Установка*]:
+- скрипт `setup.sh`[__Установка__]:
 	- `npm ci --dry-run` - согласованность `package.json` и `package-lock.json`
 	- `npm ls` - целостность npm-графа (missing, peers, дубли версий)
 	- `syncpack` - единые версии зависимостей в workspace
@@ -90,7 +90,7 @@ turborepo-starter/
 	- `Playwright` - установка Chromium, проверка браузеров и `--list` конфигов
 
 **2. Импорт из Figma + UI kit**
-- `dev /01a-ui-kit`[*Figma и UI-kit*]:
+- `dev /01a-ui-kit`[__Figma и UI-kit__]:
 	- кастомные валидаторы JSON планов разработки с Ajv.
 	- `knip` - мертвый код и неиспользуемые зависимости в `packages/ui`
 	- `tsc` - типы `packages/ui` и TS-зеркала токенов
@@ -98,18 +98,18 @@ turborepo-starter/
 	- `stylelint` (`stylelint-value-no-unknown-custom-properties`) - CSS и проверка, что каждый `var(--...)` определён в `tokens.css`
 	- `publint` - валидность `exports` пакета
 	- `tailwindcss` CLI - компиляция `styles.css`
-- `qa /08-qa-storybook (disabled)` [*Тестирование витрины*]:
+- `qa /08-qa-storybook (disabled)` [__Тестирование витрины__]:
 	- `Storybook` + `Playwright` - сверка UI-кита с Figma: статика (вид и состояния) и динамика (поведение)
 
 **3. Верстка интерфейса**
-- `dev /03-app (disabled)` [*Верстка*]:
+- `dev /03-app (disabled)` [__Верстка__]:
 	- `knip` - стат-анализ мертвого кода и зависимостей
 	- `tsc` - проверка типов
 	- `ESLint` (`typescript-eslint`, `eslint-plugin-react-hooks`) - линт TS/React-кода
 	- `Vite` - production-сборка (`vite build`)
 	- `rollup-plugin-visualizer*` - состав и размер бандла: main/lazy-чанки, gzip/brotli (TODO)
 	- `jscpd*` - поиск дублей кода (TODO)
-- `qa /04a-qa-prep` [*Тесты приложения*]:
+- `qa /04a-qa-prep` [__Тесты приложения__]:
 	- `Playwright --list` - собираемость тестов
 	- `tsc` (strict, noUncheckedIndexedAccess, noUnusedLocals/Parameters, verbatimModuleSyntax) - проверка тестов и тестовых конфигов на ошибки типов.
 	- `ESLint` (`@eslint/js`, `typescript-eslint`) - статический анализ чистоты кода JS/TS в тестах: неиспользуемые переменные/импорты, `any`, пустые блоки, дубли ключей.
@@ -118,7 +118,7 @@ turborepo-starter/
 	- `Playwright` `--shuffle`, `--repeat-each`, `--fully-parallel`* - динамическая проверка асинхронности тестов, отлов flaky (TODO)
 	- `monocart-coverage-reports*` - покрытие кода в E2E тестами (TODO)
 	- `Stryker (command-раннер)*` - мутационная проверка P0-тестов (TODO)
-- `qa /04b-qa-run` [*Тестирование приложения*]:
+- `qa /04b-qa-run` [__Тестирование приложения__]:
 	- `Playwright` - E2E-прогон
 
 # Установка 
