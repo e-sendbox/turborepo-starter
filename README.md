@@ -1,38 +1,140 @@
-# turbo-starter
+# turborepo-starter
 
-Шаблон одного проекта: design-agnostic base, UI-кит, приложение и Storybook. Этапы запускает человек; агент работает только в рамках своей команды.
+Трафарет агентной разработки верстки *shadcn/ui, Tailwind на React*. Идея - составить поэтапную разработку с QA/QC в конце каждого шага. agnostic архитектура - каждый шаг разработки и контроля автономный и взаимозаменяемый. 	
+```
+QA - требования к свойствам продукта [PT] и процесса разработки [ps]. QC - инструменты и методы контроля.  
+```
+	1. Развертывание окружения -> QA:
+		- [PT]: Гибкость/Устанавливаемость *Linux/WSL2, Node.js >= 24.15, npm 11.x, git*: библиотеки, стили, инструменты, CLI-утилиты согласованы между собой и со средой, готовы к работе. 
+		- [ps]: Экономика: установка занимает *<=10 мин.* и *0 токенов*.
+	2. Импорт из Figma + UI kit -> QA:
+		- [PT]: Сопровождаемость/Модифицируемость: UI-kit *одной страницы* согласован - без ошибок типов, только валидные Tailwind-классы, CSS валиден, публичные export валидны, весь код и зависимости используются.  
+		- [ps]: Завершенность импорта Figma: реализация UI-kit спланирована в полном объеме.
+		- [ps]: TO_DO Точность разработки UI-kit: реализован в полном объеме - нет лишних и недостающих компонентов, пропсов, ассетов, токенов. 
+	3. Верстка интерфейса -> QA:
+		- [PT]: TO_DO Сопровождаемость/Модифицируемость: верстка согласована - нет мертвого кода, дублей данных/компонентов/секций, классы/импорты валидны.
+		- [PT]: TO_DO Функциональная пригодность/ф. полнота/ф. корректность: сценарии использования реализованы в полном объеме и рабочие, визуал соответствует макетам.
+		- [PT]: TO_DO Производительность: время загрузки видимого контента *<=0,8с*, время загрузки всей страницы *<=2с*
+		- [ps]: Завершенность верстки: проект собирается и запускается. 
+		- [ps]: Покрытие кода e2e тестами 90%
 
-## Требования
+Система реализована на базе [turborepo](https://turborepo.dev/) и состоит из двух слоев:
+- агентный слой - dev и qa агенты, ролевая модель, команды и скилы, MCP. Задачи без готового решения.
+- слой автоматизации - turborepo задачи и скрипты. "Дешевые" операции. 
 
+```
+---------------------      -----------------------     -------------
+ Процесс                    Команды агентов             Turbo задачи
+---------------------      -----------------------     -------------
+
+┌────────────────────┐
+│ 1. Развертывание   │──  агентного слоя нет (setup.sh запускает человек)
+│    окружения       │
+└────────────────────┘
+
+┌────────────────────┐     ┌─────────────────────┐     ┌────────────┐
+│ 2. Импорт из Figma │─┬──▶│ dev /01a-ui-kit     │────▶│ turbo-task │
+│    + UI kit        │ │   └─────────────────────┘     └────────────┘
+└────────────────────┘ │
+                       │   ┌─────────────────────┐     ┌────────────┐
+                       └──▶│ qa /08-qa-storybook │────▶│ turbo-task │
+                           │ (disabled)          │     └────────────┘
+                           └─────────────────────┘
+
+┌────────────────────┐     ┌─────────────────────┐     ┌────────────┐
+│ 3. Верстка         │─┬──▶│ dev /03-app         │────▶│ turbo-task │
+│    интерфейса      │ │   │ (disabled)          │     └────────────┘
+└────────────────────┘ │   └─────────────────────┘
+                       │
+                       │   ┌─────────────────────┐     ┌────────────┐
+                       ├──▶│ qa /04a-qa-prep     │────▶│ turbo-task │
+                       │   └─────────────────────┘     └────────────┘
+                       │
+                       │   ┌─────────────────────┐     ┌────────────┐
+                       └──▶│ qa /04b-qa-run      │────▶│ turbo-task │
+                           └─────────────────────┘     └────────────┘
+```
+
+Решение исполнено для агентной среды OpenCode, сохраняет все артефакты, использует функции кэширования turborepo, наполняется проектной документацией. 
+```text
+turborepo-starter/
+├─ .opencode/			промпты агентов, команд, скилов 
+├─ apps/
+│  ├─ web/				приложение React + Vite
+│  └─ storybook/		витрина
+├─ packages/			shadcn/ui, Tailwind, Base UI, общие элементы приложения
+├─ prj_design/			промежуточные артефакты разработки
+├─ prj_docs/			документация проекта: паспорт проекта, паспорт качества, баг-репорты
+├─ turbo_scripts/		скрипты Turbo-задач
+├─ setup.sh
+├─ AGENTS.md			оркестратор агентов, команд, скилов, turbo задач и документации. 
+├─ opencode.json		конфиг OpenCode: MCP-подключения
+├─ turbo.json
+└─ package.json
+```
+Пакет инструментов QC включает в себя тесты, линтеры, CLI-утилиты, валидаторы.
+
+**1. Развертывание окружения**
+	- скрипт `setup.sh`[установка]:
+		- `npm ci --dry-run` - согласованность `package.json` и `package-lock.json`
+		- `npm ls` - целостность npm-графа (missing, peers, дубли версий)
+		- `syncpack` - единые версии зависимостей в workspace
+		- `tsc` - typecheck всех workspace
+		- `Vite` - production-сборка приложения
+		- `Storybook` - сборка витрины
+		- `Vitest` - smoke-прогон unit-тестов (`--passWithNoTests`)
+		- `Stryker` - dry-run конфига мутационных тестов
+		- `ESLint` - проверка загрузки конфигов (`--print-config`)
+		- `Playwright` - установка Chromium, проверка браузеров и `--list` конфигов
+
+**2. Импорт из Figma + UI kit**
+	- `dev /01a-ui-kit`[Figma и UI-kit]:
+		- кастомные валидаторы JSON планов разработки с Ajv.
+		- `knip` - мертвый код и неиспользуемые зависимости в `packages/ui`
+		- `tsc` - типы `packages/ui` и TS-зеркала токенов
+		- `ESLint` (`typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-tailwindcss`) - линт TS/React и Tailwind-классов, запрет arbitrary values
+		- `stylelint` (`stylelint-value-no-unknown-custom-properties`) - CSS и проверка, что каждый `var(--...)` определён в `tokens.css`
+		- `publint` - валидность `exports` пакета
+		- `tailwindcss` CLI - компиляция `styles.css`
+	- `qa /08-qa-storybook (disabled)` [Тестирование витрины]:
+		- `Storybook` + `Playwright` - сверка UI-кита с Figma: статика (вид и состояния) и динамика (поведение)
+
+**3. Верстка интерфейса**
+	- `dev /03-app (disabled)` [Верстка]:
+		- `knip` - стат-анализ мертвого кода и зависимостей
+		- `tsc` - проверка типов
+		- `ESLint` (`typescript-eslint`, `eslint-plugin-react-hooks`) - линт TS/React-кода
+		- `Vite` - production-сборка (`vite build`)
+		- `rollup-plugin-visualizer*` - состав и размер бандла: main/lazy-чанки, gzip/brotli (TODO)
+		- `jscpd*` - поиск дублей кода (TODO)
+	- `qa /04a-qa-prep` [Тесты приложения]:
+		- `Playwright --list` - собираемость тестов
+		- `tsc` (strict, noUncheckedIndexedAccess, noUnusedLocals/Parameters, verbatimModuleSyntax) - проверка тестов и тестовых конфигов на ошибки типов.
+		- `ESLint` (`@eslint/js`, `typescript-eslint`) - статический анализ чистоты кода JS/TS в тестах: неиспользуемые переменные/импорты, `any`, пустые блоки, дубли ключей.
+		- `eslint-plugin-playwright*` - проверка соответствия тестов нормам Playwright: `expect-expect`, `valid-expect`, `.only`/`.skip`/`force`/`waitForTimeout` + `forbidOnly` в конфиге (TODO)
+		- `ESLint type-aware*` (`@typescript-eslint/no-floating-promises`, `no-misused-promises`) - статический анализ асинхронности тестов: нет забытых `await`/висящих Promise (TODO)
+		- `Playwright` `--shuffle`, `--repeat-each`, `--fully-parallel`* - динамическая проверка асинхронности тестов, отлов flaky (TODO)
+		- `monocart-coverage-reports*` - покрытие кода в E2E тестами (TODO)
+		- `Stryker (command-раннер)*` - мутационная проверка P0-тестов (TODO)
+	- `qa /04b-qa-run` [Тестирование приложения]:
+		- `Playwright` - E2E-прогон
+
+# Установка 
+
+**Предусловия**
 - Linux или WSL2.
 - Node.js >= 24.15.
 - npm 11.x.
 - git.
+Версия Node закреплена в `.nvmrc`. Chromium для Playwright устанавливается через `setup.sh`. 
 
-Версия Node закреплена в `.nvmrc`.
-
-Chromium для Playwright устанавливается через `setup.sh`. Ручная установка нужна только как fallback.
-
-## Установка
+**Инструкция установки**
 
 ```bash
-git clone <repo>
-cd <repo>
+git clone https://github.com/e-sendbox/turborepo-starter.git
+cd turborepo-starter
 ./setup.sh
 ```
-
-`setup.sh` выполняет:
-
-- проверку Linux/WSL2, Node, npm, git и npx;
-- перенос репозитория с 9p (`/mnt/c`) на ext4, если это WSL;
-- `npm install`;
-- установку Chromium;
-- R1: целостность установки;
-- R2: совместимость версий;
-- R3: проверку конфигов;
-- R4: typecheck, сборку приложения и Storybook.
-
-Скрипт запускает человек. Ошибка на любом шаге останавливает установку.
 
 ## Быстрый старт
 
@@ -52,84 +154,10 @@ opencode
 
 `FIGMA_FILE_KEY` передай в чат при запуске `/01a-ui-kit`.
 
-## Структура
-
-```text
-turbo-starter/
-├─ .opencode/
-│  ├─ agent/              dev, qa
-│  ├─ command/            команды этапов
-│  └─ skills/             access, figma-rest-ui-kit
-├─ apps/
-│  ├─ web/                приложение React + Vite
-│  └─ storybook/          витрина
-├─ packages/
-│  ├─ ui/                 shadcn/ui, Tailwind, Base UI
-│  ├─ tokens/             токены
-│  ├─ eslint-config/
-│  └─ typescript-config/
-├─ prj_design/            сырьё и планы
-├─ prj_docs/              отчёты этапов
-├─ turbo_scripts/         скрипты Turbo-задач
-├─ setup.sh
-├─ AGENTS.md
-├─ turbo.json
-└─ package.json
-```
 
 Пакеты объявлены в `package.json` → `workspaces`. В `packages/` лежат переиспользуемые пакеты и конфиги.
 
-## Base
 
-Base — окружение без дизайн-контента: workspace, задачи, конфиги, пакеты `tokens` и `ui`, нейтральный app shell и Storybook.
-
-`packages/ui` содержит инфраструктуру shadcn/ui: `components.json`, `cn()`, Tailwind v4, CSS-переменные и Base UI. Готовых компонентов и stories нет.
-
-Storybook всегда присутствует в workspace. Этапы `/07-storybook` и `/08-qa-storybook` опциональны: приложение работает без их запуска. При этом Storybook участвует в проверках `setup.sh`.
-
-## Команды
-
-| Команда | Что делает |
-| --- | --- |
-| `./setup.sh` | Установка, проверки и Chromium |
-| `npm run dev` | Запускает приложение и Storybook |
-| `npm run app:build` | Собирает приложение |
-| `npm run ui:check` | Проверяет UI-кит на этапе 01a |
-| `npm run storybook:build` | Собирает Storybook |
-| `npm run storybook:test` | Прогоняет тесты Storybook |
-| `npm run verify` | Запускает lint и typecheck |
-| `npm run test` | Запускает unit и E2E |
-
-Алиасы в `package.json` предназначены для человека. Агенты запускают Turbo-задачи напрямую по `AGENTS.md`.
-
-## Этапы
-
-| Этап | Команда | Отчёт |
-| --- | --- | --- |
-| 01a UI-кит | `/01a-ui-kit` | `prj_docs/prj_passport.md` |
-| 07 Storybook | `/07-storybook` | `prj_docs/prj_passport.md` |
-| 08 QA Storybook | `/08-qa-storybook` | `prj_docs/qa_passport.md` |
-| 03 Приложение | `/03-app` | `prj_docs/prj_passport.md` |
-| 04a Тест-дизайн | `/04a-qa-prep` | `prj_docs/qa_passport.md` |
-| 04b Прогон тестов | `/04b-qa-run` | `prj_docs/qa_passport.md` |
-
-07 и 08 необязательны. Остальные этапы идут по порядку. Команда этапа работает только со своей зоной и завершается отчётом.
-
-Детали этапов лежат в `.opencode/command/`. Схема агентов и задач — в `AGENTS.md`.
-
-## Turbo
-
-`turbo.json` — источник графа задач. Корневые npm-скрипты — алиасы для человека.
-
-- `//#check:figma-token` проверяет `FIGMA_TOKEN`; `//#figma:pull` загружает Figma по `FIGMA_FILE_KEY` и использует тот же токен. Обе задачи запускаются на этапе `/01a-ui-kit`.
-- `//#prj:check:inventory2kit-plan` — data-гейт 01a: Ajv-схемы и проверка перехода `inventory.json → kit-plan.json`.
-- `//#prj:check:kit-plan2assets` — data-гейт 01a: проверка `kit-plan.json → asset-manifest.json` и реальных файлов в `packages/ui/src/assets`.
-- `app:build` зависит от `lint`, `typecheck`, `knip`.
-- `storybook:build` зависит от `lint`, `typecheck`, `@repo/tokens#tokens:build`.
-- `ui:check` — гейт 01a: `lint`, `typecheck`, Stylelint, `publint`, `knip`, компиляция Tailwind и проверки токенов.
-- Тестовые задачи строятся вокруг `test:coverage`, `mutation`, `app:build` и `storybook:build`.
-
-`setup.sh` проверяет базу через workspace-скрипты, без Turbo. Полный граф и outputs смотри в `turbo.json`.
 
 ## Расширение
 

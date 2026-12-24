@@ -27,7 +27,7 @@
 
 
 ```text
-base - design-agnostic среда, исполненная в turbostarter
+base - design-agnostic среда, исполненная в turborepo-starter
 
 agent: dev [разработка приложений и артефатов UI-кит, Storybook]
 	permission: apps кроме тестов, packages, prj_design, prj_docs
@@ -36,9 +36,6 @@ agent: dev [разработка приложений и артефатов UI-�
 		/01a-ui-kit [UI-кит — чистая библиотека]
 			skill: figma-rest-ui-kit
 			turbo-task: //#figma:pull, //#prj:check:inventory2kit-plan, //#prj:check:kit-plan2assets, @repo/ui#ui:check
-		/07-storybook [Витрина, опционально]
-			skill: —
-			turbo-task: @repo/storybook#storybook:build
 		/03-app [Приложение и отдельный потребитель UI-кита]
 			skill: —
 			turbo-task: @repo/web#app:build
@@ -47,9 +44,6 @@ agent: qa [разработка тестов, проверка тестов и �
 	permission: только тесты в apps, prj_docs
 	doc_writer: qa_passport.md, <command>_bugs.md
 	command:
-		/08-qa-storybook [тесты витрины, опционально]
-			skill: —
-			turbo-task: @repo/storybook#storybook:test
 		/04a-qa-prep [тест-дизайн приложения]
 			skill: —
 			turbo-task: @repo/web#build:test:unit, @repo/web#build:test:e2e
@@ -57,5 +51,7 @@ agent: qa [разработка тестов, проверка тестов и �
 			skill: —
 			turbo-task: @repo/web#test:unit:app, @repo/web#test:e2e:app
 ```
+
+Отключённые команды: `/08-qa-storybook`, `/03-app` — файлы `.md.disabled`; `/07-storybook` удалена.
 
 

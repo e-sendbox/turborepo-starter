@@ -7,6 +7,6 @@ describe('App', () => {
   it('renders the heading', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'turbo-starter' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'turborepo-starter' })).toBeTruthy();
   });
 });

@@ -11,8 +11,8 @@ agent: qa
 
 1. Проверь `prj_docs/prj_passport.md`. `prj_docs/qa_passport.md` создай или обнови. Если обязательного файла нет — остановись и покажи, чего не хватает.
 2. Прочитай `prj_docs/prj_passport.md`; `prj_docs/qa_passport.md` используй при наличии.
-3. Составь unit- и E2E-чек-листы в `prj_docs/qa_passport.md`.
-4. Подготовь тесты: unit — `apps/web/src/**/*.test.tsx`, E2E — `apps/web/tests/e2e/**`.
+3. Составь E2E-чек-листы в `prj_docs/qa_passport.md`.
+4. Подготовь тесты: E2E — `apps/web/tests/e2e/**`.
 5. Покажи чек-листы человеку. Дождись ответа.
 6. Запусти `npx turbo run @repo/web#build:test:unit @repo/web#build:test:e2e`.
 7. Обнови `prj_docs/qa_passport.md`: что покрыто, что нет, почему, статусы гейтов `build:test:unit` и `build:test:e2e`.
